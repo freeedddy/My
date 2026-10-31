@@ -7,13 +7,15 @@ try:
     working_urls = []
     for url in urls:
         with urllib.request.urlopen(url, timeout=500) as response:
+            # while input("Продолжить?\n") != "y":
+            #     print("")
+            #     pass
             content = response.read().decode('utf-8')
             for line in content.splitlines():
-                contact = line.split()
-                if contact and "#" not in contact[0] and "russia" not in contact:
+                if line and len(line.split()) == 1:
                     # if ping(line, timeout=500):
-                    #     working_urls.append(content)
-                    print(contact)
+                    working_urls.append(line)
+                    # print(contact)
 except Exception as e:
     print(f'Ошибка: {e}')
-print(working_urls)
+print(*working_urls)
