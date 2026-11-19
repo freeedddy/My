@@ -1,0 +1,17 @@
+Index: get_proxy.py
+IDEA additional info:
+Subsystem: com.intellij.openapi.diff.impl.patch.BaseRevisionTextPatchEP
+<+>import urllib.request\nfrom ping3 import ping\n\nurls = [\"https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_VLESS_RUS_mobile.txt\", \"https://raw.githubusercontent.com/igareck/vpn-configs-for-russia/refs/heads/main/BLACK_VLESS_RUS.txt\", \"https://github.com/igareck/vpn-configs-for-russia/raw/refs/heads/main/BLACK_SS_WEAK_DPI_RUS.txt\", \"https://github.com/igareck/vpn-configs-for-russia/raw/refs/heads/main/BLACK_SS+All_RUS.txt\", \"https://github.com/igareck/vpn-configs-for-russia/raw/refs/heads/main/Vless-Reality-White-Lists-Rus-Mobile.txt\", \"https://github.com/igareck/vpn-configs-for-russia/raw/refs/heads/main/WHITE-CIDR-RU-all.txt\", \"https://github.com/igareck/vpn-configs-for-russia/raw/refs/heads/main/WHITE-CIDR-RU-checked.txt\", \"https://github.com/igareck/vpn-configs-for-russia/raw/refs/heads/main/WHITE-SNI-RU-all.txt\"]\n\ntry:\n    working_urls = []\n    for url in urls:\n        with urllib.request.urlopen(url, timeout=500) as response:\n            # while input(\"Продолжить?\\n\") != \"y\":\n            #     print(\"\")\n            #     pass\n            content = response.read().decode('utf-8')\n            for line in content.splitlines():\n                if line and len(line.split()) == 1:\n                    # if ping(line, timeout=500):\n                    working_urls.append(line)\n                    # print(contact)\nexcept Exception as e:\n    print(f'Ошибка: {e}')\nprint(*working_urls)\n
+Subsystem: com.intellij.openapi.diff.impl.patch.CharsetEP
+<+>UTF-8
+===================================================================
+diff --git a/get_proxy.py b/get_proxy.py
+--- a/get_proxy.py	(revision db9d4ad9bbc06691818f2a5c1298b325145a947b)
++++ b/get_proxy.py	(date 1795084892887)
+@@ -18,4 +18,4 @@
+                     # print(contact)
+ except Exception as e:
+     print(f'Ошибка: {e}')
+-print(*working_urls)
++print(*working_urls, sep="\n")
+\ No newline at end of file
