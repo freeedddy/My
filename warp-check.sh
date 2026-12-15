@@ -12,8 +12,7 @@
 #
 # По умолчанию endpoint'ы не перебираются. Флаг -e/--endpoints включает
 # проверку рабочих endpoint'ов (через warpscout или --endpoint-list) и
-# прогон всех настроек по каждому из них. В интерактивном режиме без -e
-# скрипт задаст вопрос [y/N] (ответ по умолчанию — нет).
+# прогон всех настроек по каждому из них.
 #
 # Все исходные настройки WARP и состояние подключения восстанавливаются
 # при выходе, в том числе по Ctrl+C.
@@ -21,7 +20,7 @@
 set -u
 set -o pipefail
 
-VERSION="1.0"
+VERSION="1.1"
 
 PROBE_ATTEMPTS=3
 PROBE_TIMEOUT=1
@@ -29,7 +28,6 @@ CONNECT_TIMEOUT=15
 POLL_INTERVAL=0.5
 MAX_ENDPOINTS=3
 ENDPOINTS=false
-PROMPT_ENDPOINTS=true
 FORCE=false
 DRY_RUN=false
 WARPSCOUT_PROTO="awg"
@@ -99,9 +97,8 @@ usage() {
 
 Основные опции:
   -e, --endpoints          Проверить рабочие endpoint'ы и прогнать по ним
-                           все настройки (по умолчанию false; в интерактивном
-                           терминале без -e будет задан вопрос [y/N])
-      --no-endpoints       Отключить проверку endpoint'ов и вопрос о ней
+                           все настройки (по умолчанию false)
+      --no-endpoints       Отключить проверку endpoint'ов
   -a, --attempts N         Число проб на одну конфигурацию (по умолчанию 3)
   -t, --probe-timeout SEC  Таймаут одной пробы, сек (по умолчанию 1)
   -c, --connect-timeout S  Ожидание статуса Connected, сек (по умолчанию 15)
@@ -116,7 +113,7 @@ usage() {
       --masque LIST        Варианты MASQUE (по умолчанию: h3-with-h2-fallback,
                            h3-only,h2-only)
 
-Проверка endpoint'ов (используется только с -e/--endpoints или после ответа y):
+Проверка endpoint'ов (используется только с -e/--endpoints):
   -l, --endpoint-list FILE  Файл со списком endpoint'ов ip:port (по одному в строке)
       --max-endpoints N     Сколько endpoint'ов максимум прогнать (по умолчанию 3)
       --warpscout-account F Аккаунт warpscout (по умолчанию ищется
@@ -574,7 +571,6 @@ while (( $# > 0 )); do
   case "$1" in
     -e|--endpoints)
       ENDPOINTS=true
-      PROMPT_ENDPOINTS=false
       ;;
     --endpoints=*)
       case "${1#*=}" in
@@ -582,11 +578,9 @@ while (( $# > 0 )); do
         0|false|no|off) ENDPOINTS=false ;;
         *) die "--endpoints: ожидается true или false" ;;
       esac
-      PROMPT_ENDPOINTS=false
       ;;
     --no-endpoints)
       ENDPOINTS=false
-      PROMPT_ENDPOINTS=false
       ;;
     -a|--attempts)
       [[ $# -ge 2 ]] || die "для $1 нужно число"
@@ -711,18 +705,7 @@ info "Будут проверены: режимы [${MODES[*]}], протоко�
 info "Профилей: ${#PROFILES[@]}; на профиль: ${PROBE_ATTEMPTS} пробы × ${PROBE_TIMEOUT}s; ожидание подключения ${CONNECT_TIMEOUT}s"
 
 if ! $ENDPOINTS; then
-  if $PROMPT_ENDPOINTS && [[ -t 0 ]]; then
-    printf "\nПроверить рабочие endpoint'ы и прогнать по ним все настройки? [y/N] "
-    read -r answer || true
-    case "$answer" in
-      y|Y|yes|YES|Yes) ENDPOINTS=true ;;
-      *) ENDPOINTS=false ;;
-    esac
-  elif ! $PROMPT_ENDPOINTS; then
-    info "Проверка endpoint'ов выключена."
-  else
-    info "Endpoint'ы не проверяются (по умолчанию false; включить: -e/--endpoints)."
-  fi
+  info "Endpoint'ы не проверяются (включить: -e/--endpoints)."
 fi
 
 section "Проверка настроек на текущем endpoint'е"
