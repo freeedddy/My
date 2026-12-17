@@ -1,0 +1,4 @@
+# Copy or move a Session between workspaces.
+- insert:
+    - id: session-transfer
+      name: 'dsh-session-transfer'

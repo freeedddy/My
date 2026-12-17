@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Перенос сессий для DSH",
+    "description": "Copy and move sessions between DSH workspaces while preserving inherited history, then verify titles and the transfer template."
+  }
+}
